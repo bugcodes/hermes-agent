@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hermes Agent 完全指南 - 在线阅读</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; line-height: 1.6; color: #333; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; }
+        .header { background: rgba(0,0,0,0.2); padding: 15px 0; backdrop-filter: blur(10px); position: sticky; top: 0; z-index: 100; }
+        .header-content { max-width: 1200px; margin: 0 auto; padding: 0 20px; display: flex; justify-content: space-between; align-items: center; }
+        .logo { font-size: 24px; font-weight: bold; color: white; text-decoration: none; }
+        .nav { display: flex; gap: 10px; }
+        .nav a { color: white; text-decoration: none; padding: 8px 16px; border-radius: 20px; background: rgba(255,255,255,0.1); transition: all 0.3s; }
+        .nav a:hover { background: rgba(255,255,255,0.2); }
+        .main { display: flex; max-width: 1400px; margin: 0 auto; padding: 30px 20px; gap: 30px; }
+        .sidebar { width: 280px; flex-shrink: 0; }
+        .sidebar-card { background: white; border-radius: 15px; padding: 25px; box-shadow: 0 10px 40px rgba(0,0,0,0.2); position: sticky; top: 100px; }
+        .sidebar-title { font-size: 18px; font-weight: bold; color: #2c3e50; margin-bottom: 20px; padding-bottom: 15px; border-bottom: 2px solid #667eea; }
+        .chapter-list { list-style: none; }
+        .chapter-list li { margin: 8px 0; }
+        .chapter-list a { display: block; padding: 12px 15px; color: #555; text-decoration: none; border-radius: 8px; transition: all 0.3s; font-size: 14px; }
+        .chapter-list a:hover, .chapter-list a.active { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; }
+        .content { flex: 1; background: white; border-radius: 15px; padding: 40px; box-shadow: 0 10px 40px rgba(0,0,0,0.2); }
+        .chapter-nav { display: flex; justify-content: space-between; margin-top: 40px; padding-top: 30px; border-top: 2px solid #e0e0e0; }
+        .chapter-nav a { padding: 12px 25px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; text-decoration: none; border-radius: 25px; font-weight: 600; transition: transform 0.2s; }
+        .chapter-nav a:hover { transform: translateY(-2px); }
+        .chapter-nav a.disabled { background: #bdc3c7; cursor: not-allowed; }
+        h1 { color: #2c3e50; font-size: 32px; margin-bottom: 20px; padding-bottom: 20px; border-bottom: 3px solid #667eea; }
+        h2 { color: #34495e; font-size: 24px; margin: 30px 0 15px; padding-left: 15px; border-left: 4px solid #667eea; }
+        h3 { color: #34495e; font-size: 20px; margin: 25px 0 12px; }
+        p { margin: 15px 0; text-align: justify; }
+        ul, ol { margin: 15px 0 15px 25px; }
+        li { margin: 8px 0; }
+        table { width: 100%; border-collapse: collapse; margin: 20px 0; box-shadow: 0 2px 10px rgba(0,0,0,0.1); border-radius: 10px; overflow: hidden; }
+        th, td { padding: 12px 15px; text-align: left; border-bottom: 1px solid #e0e0e0; }
+        th { background: #667eea; color: white; }
+        tr:hover { background: #f5f6fa; }
+        code { background: #f4f4f4; padding: 2px 6px; border-radius: 4px; font-family: 'Courier New', monospace; font-size: 14px; }
+        pre { background: #2c3e50; color: #ecf0f1; padding: 20px; border-radius: 10px; overflow-x: auto; margin: 20px 0; }
+        pre code { background: none; padding: 0; color: inherit; }
+        .highlight { background: #fff3cd; padding: 15px; border-radius: 8px; border-left: 4px solid #ffc107; margin: 20px 0; }
+        .footer { text-align: center; padding: 30px; color: rgba(255,255,255,0.8); }
+        .footer a { color: white; }
+        @media (max-width: 900px) { .main { flex-direction: column; } .sidebar { width: 100%; } .sidebar-card { position: static; } }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="header-content">
+            <a href="index.html" class="logo">🦞 Hermes Agent 完全指南</a>
+            <div class="nav">
+                <a href="index.html">首页</a>
+                <a href="https://github.com/bugcodes/hermes-agent" target="_blank">GitHub</a>
+                <a href="https://github.com/NousResearch/hermes-agent" target="_blank">官方文档</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="main">
+        <aside class="sidebar">
+            <div class="sidebar-card">
+                <div class="sidebar-title">📑 章节目录</div>
+                <ul class="chapter-list">
+                    <li><a href="#chapter01" class="active">第一章：简介与核心特性</a></li>
+                    <li><a href="#chapter02">第二章：快速安装</a></li>
+                    <li><a href="#chapter03">第三章：CLI 使用指南</a></li>
+                    <li><a href="#chapter04">第四章：消息网关</a></li>
+                    <li><a href="#chapter05">第五章：配置详解</a></li>
+                    <li><a href="#chapter06">第六章：工具系统</a></li>
+                    <li><a href="#chapter07">第七章：技能系统</a></li>
+                    <li><a href="#chapter08">第八章：记忆系统</a></li>
+                    <li><a href="#chapter09">第九章：架构设计</a></li>
+                    <li><a href="#chapter10">第十章：开发者指南</a></li>
+                    <li><a href="#chapter11">第十一章：MCP 集成</a></li>
+                    <li><a href="#chapter12">第十二章：定时任务</a></li>
+                    <li><a href="#chapter13">第十三章：安全指南</a></li>
+                    <li><a href="#chapter14">第十四章：OpenClaw 迁移</a></li>
+                    <li><a href="#chapter15">第十五章：常见问题</a></li>
+                </ul>
+            </div>
+        </aside>
+
+        <article class="content" id="content">
+            <div id="chapter01">
+                <h1>第一章：简介与核心特性</h1>
+                
+                <h2>什么是 Hermes Agent？</h2>
+                <p><strong>Hermes Agent 是由 Nous Research 打造的自进化 AI 助手。</strong></p>
+                <p>它是唯一内置学习循环的 Agent——它会从经验中创造技能，在使用过程中改进技能，定期提醒自己持久化知识，搜索过去的对话，并跨会话构建对你的深度模型。</p>
+
+                <h2>核心特性</h2>
+                
+                <h3>1. 真实的终端界面</h3>
+                <p>完整的 TUI（文本用户界面），支持：多行编辑、斜杠命令自动补全、对话历史、中断并重定向、流式工具输出。</p>
+
+                <h3>2. 多平台支持</h3>
+                <p>Hermes 生活在你的生活中：Telegram、Discord、Slack、WhatsApp、Signal、CLI。所有平台都由单个网关进程支持，包括语音备忘录转录和跨平台对话连续性。</p>
+
+                <h3>3. 闭环学习系统</h3>
+                <p>这是 Hermes 的核心优势：Agent 策划的记忆、复杂任务后自主创造技能、技能在使用过程中自我改进、FTS5 会话搜索 + LLM 摘要实现跨会话回忆。</p>
+
+                <h3>4. 定时自动化</h3>
+                <p>内置 cron 调度器，支持交付到任何平台：每日报告、夜间备份、每周审计，全部使用自然语言，无人值守运行。</p>
+
+                <h3>5. 委托与并行化</h3>
+                <p>子 Agent 系统：为并行工作流生成隔离的子 Agent，编写 Python 脚本通过 RPC 调用工具，将多步骤流程压缩为零上下文成本的轮次。</p>
+
+                <h3>6. 云端部署</h3>
+                <p>六种终端后端：本地、Docker、SSH、Daytona、Singularity、Modal。Daytona 和 Modal 提供无服务器持久化，可在 $5 VPS 或 GPU 集群上运行。</p>
+
+                <h3>7. 研究就绪</h3>
+                <p>为 AI 研究人员设计的功能：批量轨迹生成、Atropos RL 环境、用于训练下一代工具调用模型的轨迹压缩。</p>
+
+                <h2>模型支持</h2>
+                <table>
+                    <thead>
+                        <tr><th>提供商</th><th>模型数量</th><th>特点</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>Nous Portal</td><td>精选</td><td>Nous 自有模型</td></tr>
+                        <tr><td>OpenRouter</td><td>200+</td><td>最全面</td></tr>
+                        <tr><td>z.ai/GLM</td><td>多款</td><td>智谱 AI</td></tr>
+                        <tr><td>Kimi/Moonshot</td><td>多款</td><td>月之暗面</td></tr>
+                        <tr><td>MiniMax</td><td>多款</td><td>MiniMax</td></tr>
+                        <tr><td>OpenAI</td><td>GPT 系列</td><td>官方支持</td></tr>
+                    </tbody>
+                </table>
+
+                <div class="chapter-nav">
+                    <a href="#" class="disabled">← 上一章</a>
+                    <a href="#chapter02">下一章：快速安装 →</a>
+                </div>
+            </div>
+
+            <div id="chapter02">
+                <h1>第二章：快速安装</h1>
+                
+                <h2>系统要求</h2>
+                <ul>
+                    <li>Python 3.10 或更高版本</li>
+                    <li>pip 包管理器</li>
+                    <li>Git（可选，用于克隆仓库）</li>
+                </ul>
+
+                <h2>安装方法</h2>
+                
+                <h3>方法一：使用安装脚本（推荐）</h3>
+                <pre><code>curl -sSL https://hermes-agent.nousresearch.com/install.sh | bash</code></pre>
+
+                <h3>方法二：使用 pip</h3>
+                <pre><code>pip install hermes-agent</code></pre>
+
+                <h3>方法三：从源码安装</h3>
+                <pre><code>git clone https://github.com/NousResearch/hermes-agent.git
+cd hermes-agent
+pip install -e .</code></pre>
+
+                <h2>初始设置</h2>
+                
+                <h3>1. 运行设置向导</h3>
+                <pre><code>hermes setup</code></pre>
+
+                <h3>2. 配置 LLM 提供商</h3>
+                <pre><code>hermes config set model.default "anthropic/claude-opus-4.6"</code></pre>
+
+                <h3>3. 配置 API Key</h3>
+                <p>编辑 <code>~/.hermes/.env</code> 文件：</p>
+                <pre><code>OPENROUTER_API_KEY=your_key_here</code></pre>
+
+                <h3>4. 测试安装</h3>
+                <pre><code>hermes --version
+hermes "你好，测试"</code></pre>
+
+                <h2>配置消息网关（可选）</h2>
+                
+                <h3>Telegram</h3>
+                <pre><code>hermes config set telegram.bot_token "your-bot-token"
+hermes gateway start</code></pre>
+
+                <h2>验证安装</h2>
+                <div class="highlight">
+                    <strong>✅ 安装成功标志：</strong>
+                    <ul>
+                        <li><code>hermes --version</code> 显示版本号</li>
+                        <li><code>hermes "测试"</code> 能正常回复</li>
+                        <li><code>~/.hermes/</code> 目录已创建</li>
+                    </ul>
+                </div>
+
+                <div class="chapter-nav">
+                    <a href="#chapter01">← 上一章：简介</a>
+                    <a href="#chapter03">下一章：CLI 使用指南 →</a>
+                </div>
+            </div>
+
+            <div id="chapter03">
+                <h1>第三章：CLI 使用指南</h1>
+                
+                <h2>基本命令</h2>
+                
+                <h3>启动对话</h3>
+                <pre><code>hermes
+hermes "你好"</code></pre>
+
+                <h3>查看帮助</h3>
+                <pre><code>hermes --help
+hermes &lt;command&gt; --help</code></pre>
+
+                <h2>常用命令</h2>
+                <table>
+                    <thead>
+                        <tr><th>命令</th><th>说明</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td><code>hermes</code></td><td>启动交互式对话</td></tr>
+                        <tr><td><code>hermes "问题"</code></td><td>直接提问</td></tr>
+                        <tr><td><code>hermes model</code></td><td>切换模型</td></tr>
+                        <tr><td><code>hermes config</code></td><td>配置管理</td></tr>
+                        <tr><td><code>hermes skills</code></td><td>技能管理</td></tr>
+                        <tr><td><code>hermes memory</code></td><td>记忆管理</td></tr>
+                        <tr><td><code>hermes gateway</code></td><td>网管管理</td></tr>
+                        <tr><td><code>hermes cronjob</code></td><td>定时任务</td></tr>
+                    </tbody>
+                </table>
+
+                <h2>交互式对话</h2>
+                <pre><code>$ hermes
+╭────────────────────────────╮
+│  Hermes Agent v0.8.0       │
+│  Type /help for commands   │
+╰────────────────────────────╯
+
+你：你好
+Hermes: 你好！有什么我可以帮助你的吗？</code></pre>
+
+                <h2>斜杠命令</h2>
+                <ul>
+                    <li><code>/help</code> - 显示帮助</li>
+                    <li><code>/new</code> - 新对话</li>
+                    <li><code>/clear</code> - 清除上下文</li>
+                    <li><code>/model</code> - 切换模型</li>
+                    <li><code>/skills</code> - 列出技能</li>
+                    <li><code>/memory</code> - 查看记忆</li>
+                    <li><code>/exit</code> - 退出</li>
+                </ul>
+
+                <div class="chapter-nav">
+                    <a href="#chapter02">← 上一章：快速安装</a>
+                    <a href="#chapter04">下一章：消息网关 →</a>
+                </div>
+            </div>
+
+            <div id="chapter04">
+                <h1>第四章：消息网关</h1>
+                
+                <h2>支持的平台</h2>
+                <table>
+                    <thead>
+                        <tr><th>平台</th><th>状态</th><th>特点</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>Telegram</td><td>✅</td><td>推荐，功能最全</td></tr>
+                        <tr><td>Discord</td><td>✅</td><td>社区集成</td></tr>
+                        <tr><td>Slack</td><td>✅</td><td>团队协作</td></tr>
+                        <tr><td>WhatsApp</td><td>✅</td><td>即时通讯</td></tr>
+                        <tr><td>Signal</td><td>✅</td><td>加密通讯</td></tr>
+                    </tbody>
+                </table>
+
+                <h2>快速设置</h2>
+                <pre><code>hermes gateway setup</code></pre>
+
+                <h2>启动网关</h2>
+                <pre><code>hermes gateway start</code></pre>
+
+                <div class="chapter-nav">
+                    <a href="#chapter03">← 上一章：CLI</a>
+                    <a href="#chapter05">下一章：配置详解 →</a>
+                </div>
+            </div>
+
+            <div id="chapter05">
+                <h1>第五章：配置详解</h1>
+                
+                <h2>配置文件位置</h2>
+                <ul>
+                    <li><code>~/.hermes/config.yaml</code> - 主配置</li>
+                    <li><code>~/.hermes/.env</code> - 环境变量（API Keys）</li>
+                </ul>
+
+                <h2>模型配置</h2>
+                <pre><code>model:
+  default: "anthropic/claude-opus-4.6"
+  provider: "auto"
+  base_url: "https://openrouter.ai/api/v1"</code></pre>
+
+                <h2>环境变量</h2>
+                <pre><code>OPENROUTER_API_KEY=sk-xxx
+TELEGRAM_BOT_TOKEN=xxx:xxx
+GITHUB_TOKEN=ghp_xxx</code></pre>
+
+                <div class="chapter-nav">
+                    <a href="#chapter04">← 上一章：消息网关</a>
+                    <a href="#chapter06">下一章：工具系统 →</a>
+                </div>
+            </div>
+
+            <div id="chapter06">
+                <h1>第六章：工具系统</h1>
+                
+                <h2>工具分类</h2>
+                <ul>
+                    <li><strong>Web 工具</strong> - web_search, web_extract</li>
+                    <li><strong>文件工具</strong> - read_file, write_file, patch, search_files</li>
+                    <li><strong>终端工具</strong> - terminal, process</li>
+                    <li><strong>浏览器工具</strong> - browser_navigate, browser_click 等 10 个</li>
+                    <li><strong>视觉工具</strong> - vision_analyze, image_generate</li>
+                    <li><strong>技能工具</strong> - skills_list, skill_view, skill_manage</li>
+                </ul>
+
+                <h2>工具集</h2>
+                <pre><code>hermes --toolset web
+hermes --toolset browser,terminal</code></pre>
+
+                <div class="chapter-nav">
+                    <a href="#chapter05">← 上一章：配置</a>
+                    <a href="#chapter07">下一章：技能系统 →</a>
+                </div>
+            </div>
+
+            <div id="chapter07">
+                <h1>第七章：技能系统</h1>
+                
+                <h2>什么是技能？</h2>
+                <p>技能是特殊的 Markdown 文件，包含专门指令、领域知识、工作流程和质量检查清单。</p>
+
+                <h2>技能管理</h2>
+                <pre><code>hermes skills list
+hermes skills create
+hermes skills view &lt;skill&gt;
+hermes skills edit &lt;skill&gt;</code></pre>
+
+                <h2>技能存储位置</h2>
+                <pre><code>~/.hermes/skills/
+├── coding/
+├── writing/
+├── research/
+└── custom/</code></pre>
+
+                <div class="chapter-nav">
+                    <a href="#chapter06">← 上一章：工具系统</a>
+                    <a href="#chapter08">下一章：记忆系统 →</a>
+                </div>
+            </div>
+
+            <div id="chapter08">
+                <h1>第八章：记忆系统</h1>
+                
+                <h2>记忆类型</h2>
+                <ul>
+                    <li>用户记忆 - 偏好、习惯</li>
+                    <li>项目记忆 - 项目特定信息</li>
+                    <li>个人笔记 - 临时记录</li>
+                    <li>会话历史 - 对话记录</li>
+                </ul>
+
+                <h2>记忆命令</h2>
+                <pre><code>hermes memory view
+hermes memory add user "偏好"
+hermes memory search "关键词"</code></pre>
+
+                <div class="chapter-nav">
+                    <a href="#chapter07">← 上一章：技能系统</a>
+                    <a href="#chapter09">下一章：架构设计 →</a>
+                </div>
+            </div>
+
+            <div id="chapter09">
+                <h1>第九章：架构设计</h1>
+                
+                <h2>核心组件</h2>
+                <ul>
+                    <li>消息网关 - 多平台消息收发</li>
+                    <li>Agent 核心引擎 - LLM 对话管理</li>
+                    <li>工具系统 - 40+ 工具</li>
+                    <li>技能系统 - 自进化技能</li>
+                    <li>记忆系统 - 持久化记忆</li>
+                </ul>
+
+                <div class="chapter-nav">
+                    <a href="#chapter08">← 上一章：记忆系统</a>
+                    <a href="#chapter10">下一章：开发者指南 →</a>
+                </div>
+            </div>
+
+            <div id="chapter10">
+                <h1>第十章：开发者指南</h1>
+                
+                <h2>开发技能</h2>
+                <pre><code>hermes skills create --template coding</code></pre>
+
+                <h2>开发工具</h2>
+                <pre><code>from hermes.tools import BaseTool
+
+class MyTool(BaseTool):
+    name = "my_tool"
+    async def execute(self, param: str) -> str:
+        return result</code></pre>
+
+                <div class="chapter-nav">
+                    <a href="#chapter09">← 上一章：架构设计</a>
+                    <a href="#chapter11">下一章：MCP 集成 →</a>
+                </div>
+            </div>
+
+            <div id="chapter11">
+                <h1>第十一章：MCP 集成</h1>
+                
+                <h2>什么是 MCP？</h2>
+                <p>MCP（Model Context Protocol）是统一 AI 模型与外部数据连接的开放协议。</p>
+
+                <h2>MCP 服务器</h2>
+                <ul>
+                    <li>文件系统服务器</li>
+                    <li>Git 服务器</li>
+                    <li>数据库服务器</li>
+                    <li>GitHub 服务器</li>
+                    <li>浏览器服务器</li>
+                </ul>
+
+                <div class="chapter-nav">
+                    <a href="#chapter10">← 上一章：开发者指南</a>
+                    <a href="#chapter12">下一章：定时任务 →</a>
+                </div>
+            </div>
+
+            <div id="chapter12">
+                <h1>第十二章：定时任务</h1>
+                
+                <h2>Cron 表达式</h2>
+                <pre><code>┌────── 分钟 (0-59)
+│ ┌──── 小时 (0-23)
+│ │ ┌── 日期 (1-31)
+│ │ │ ┌─ 月份 (1-12)
+│ │ │ │ ┌ 星期 (0-6)
+│ │ │ │ │
+* * * * *</code></pre>
+
+                <h2>创建任务</h2>
+                <pre><code>hermes cronjob create "日报" "0 18 * * *" \
+  --command "生成日报" \
+  --deliver telegram:@user</code></pre>
+
+                <div class="chapter-nav">
+                    <a href="#chapter11">← 上一章：MCP</a>
+                    <a href="#chapter13">下一章：安全指南 →</a>
+                </div>
+            </div>
+
+            <div id="chapter13">
+                <h1>第十三章：安全指南</h1>
+                
+                <h2>沙盒模式</h2>
+                <pre><code>hermes config set security.sandbox_mode "all"</code></pre>
+
+                <h2>DM 配对</h2>
+                <pre><code>hermes config set messaging.dm_policy "pairing"</code></pre>
+
+                <h2>命令审批</h2>
+                <pre><code>hermes config set security.require_approval "sensitive"</code></pre>
+
+                <div class="chapter-nav">
+                    <a href="#chapter12">← 上一章：定时任务</a>
+                    <a href="#chapter14">下一章：OpenClaw 迁移 →</a>
+                </div>
+            </div>
+
+            <div id="chapter14">
+                <h1>第十四章：OpenClaw 迁移</h1>
+                
+                <h2>迁移步骤</h2>
+                <ol>
+                    <li>备份 OpenClaw 数据</li>
+                    <li>安装 Hermes</li>
+                    <li>迁移配置</li>
+                    <li>迁移记忆</li>
+                    <li>迁移技能</li>
+                    <li>迁移定时任务</li>
+                </ol>
+
+                <div class="chapter-nav">
+                    <a href="#chapter13">← 上一章：安全指南</a>
+                    <a href="#chapter15">下一章：常见问题 →</a>
+                </div>
+            </div>
+
+            <div id="chapter15">
+                <h1>第十五章：常见问题</h1>
+                
+                <h2>安装问题</h2>
+                <p><strong>Q: 安装失败怎么办？</strong></p>
+                <p>A: 检查 Python 版本（需要 3.10+），清理 pip 缓存后重试。</p>
+
+                <h2>使用问题</h2>
+                <p><strong>Q: 如何查看历史对话？</strong></p>
+                <p>A: 使用 <code>hermes session-search "关键词"</code></p>
+
+                <h2>资源链接</h2>
+                <ul>
+                    <li>官方文档：https://hermes-agent.nousresearch.com/docs/</li>
+                    <li>GitHub: https://github.com/NousResearch/hermes-agent</li>
+                    <li>Discord: https://discord.gg/NousResearch</li>
+                </ul>
+
+                <div class="chapter-nav">
+                    <a href="#chapter14">← 上一章：OpenClaw 迁移</a>
+                    <a href="#chapter01" class="disabled">下一章 →</a>
+                </div>
+            </div>
+        </article>
+    </div>
+
+    <div class="footer">
+        <p>🦞 Hermes Agent 完全指南 | 翻译者：赵小帅 | 2026-04-09</p>
+        <p><a href="https://github.com/bugcodes/hermes-agent">GitHub 仓库</a> | <a href="https://github.com/NousResearch/hermes-agent">官方文档</a></p>
+    </div>
+
+    <script>
+        // 章节导航
+        document.querySelectorAll('.chapter-list a').forEach(link => {
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+                const target = this.getAttribute('href').substring(1);
+                document.getElementById(target).scrollIntoView({ behavior: 'smooth' });
+                document.querySelectorAll('.chapter-list a').forEach(l => l.classList.remove('active'));
+                this.classList.add('active');
+            });
+        });
+
+        // 滚动时高亮当前章节
+        window.addEventListener('scroll', () => {
+            const chapters = document.querySelectorAll('[id^="chapter"]');
+            chapters.forEach(chapter => {
+                const rect = chapter.getBoundingClientRect();
+                if (rect.top <= 150 && rect.bottom >= 150) {
+                    const id = chapter.getAttribute('id');
+                    document.querySelectorAll('.chapter-list a').forEach(link => {
+                        link.classList.toggle('active', link.getAttribute('href') === '#' + id);
+                    });
+                }
+            });
+        });
+    </script>
+</body>
+</html>
