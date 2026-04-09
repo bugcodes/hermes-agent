@@ -1,0 +1,14 @@
+{
+  "name": "hermes-agent-docs",
+  "version": "1.0.0",
+  "description": "Hermes Agent 完全指南中文版",
+  "scripts": {
+    "dev": "vitepress dev docs",
+    "build": "vitepress build docs",
+    "preview": "vitepress preview docs"
+  },
+  "dependencies": {
+    "vitepress": "^1.0.0",
+    "vue": "^3.4.0"
+  }
+}
